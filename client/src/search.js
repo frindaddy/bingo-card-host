@@ -1,6 +1,5 @@
 const normalize = (text) => text.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 
-// Current year's matches come first, then the remaining years from newest to oldest.
 export function searchCards(cards, query, currentYear) {
     const needle = normalize(query.trim());
     if (!needle) return [];

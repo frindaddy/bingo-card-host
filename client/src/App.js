@@ -1,7 +1,9 @@
 import './format/App.css';
 import './format/Slider.css';
 import axios from "axios";
-import React, { useState, useEffect, cloneElement } from "react";
+import React, { useState, useEffect, useRef, cloneElement } from "react";
+import { FiSearch } from "react-icons/fi";
+import SearchOverlay from "./SearchOverlay";
 
 const footnoteYear = new Date().getFullYear();
 
@@ -16,11 +18,19 @@ function App() {
     const [players, setPlayers] = useState([]);
     const [editMode, setEditMode] = useState(false);
     const [serverDateChecked, setServerDateChecked] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [foundTile, setFoundTile] = useState(null);
+    const [loadedCard, setLoadedCard] = useState('');
+    const requestedCard = useRef('');
+    const tableRef = useRef(null);
+    const foundTileLoaded = foundTile !== null && loadedCard === foundTile.card;
     
     const getCardStatus = (name) => {
-        axios.get('api/bingo_card/'+cardYear+name)
+        const card = cardYear + name;
+        requestedCard.current = card;
+        axios.get('api/bingo_card/'+card)
             .then((res) => {
-                if (res.data) {
+                if (res.data && requestedCard.current === card) {
                     let tileMap = new Array(25).fill(null).map((u, i)=>{
                         if(i < 12){
                             return res.data.squares[i];
@@ -32,6 +42,7 @@ function App() {
                     });
                     setCardTiles(tileMap);
                     setSelectedTiles(res.data.selectedTiles);
+                    setLoadedCard(card);
                 }
             }).catch((err) => console.log(err));
     }
@@ -77,7 +88,6 @@ function App() {
     }, []);
 
     useEffect(() => {
-        // The date request can create a new year's card, so list the years after it.
         if(!serverDateChecked) return;
         async function fetchCardYears() {
             try {
@@ -104,7 +114,35 @@ function App() {
         }
     }, [players])
 
+    useEffect(() => {
+        function onShortcut(e) {
+            if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                setSearchOpen((open) => !open);
+            }
+        }
+        window.addEventListener('keydown', onShortcut);
+        return () => window.removeEventListener('keydown', onShortcut);
+    }, []);
+
+    useEffect(() => {
+        if(!foundTileLoaded) return;
+        tableRef.current?.querySelectorAll('td')[foundTile.index]
+            ?.scrollIntoView?.({behavior: 'smooth', block: 'center'});
+        const timer = setTimeout(() => setFoundTile(null), 2000);
+        return () => clearTimeout(timer);
+    }, [foundTile, foundTileLoaded]);
+
+    const showSearchResult = ({year, name, index}) => {
+        setSearchOpen(false);
+        setCardYear(year);
+        setCardName(name);
+        setEditMode(false);
+        setFoundTile({card: year + name, index});
+    }
+
     const switchCard = (player) => {
+        setFoundTile(null);
         setCardName(player);
         getCardStatus(player);
         setEditMode(false);
@@ -118,7 +156,10 @@ function App() {
     }
 
     function getTableCell(index) {
-        return <td className={(selectedTiles & (1 << index)) > 0 ? "selected-tile" : ""} onClick={() => {
+        const classes = [];
+        if((selectedTiles & (1 << index)) > 0) classes.push("selected-tile");
+        if(foundTileLoaded && foundTile.index === index) classes.push("found-tile");
+        return <td className={classes.join(" ")} onClick={() => {
             onTileClicked(index)
         }}><div className="square">{cardTiles[index]}</div></td>
     }
@@ -131,6 +172,7 @@ function App() {
     }
 
     function changeYear(e) {
+        setFoundTile(null);
         setCardName('')
         setCardYear(e.target.value)
         setEditMode(false);
@@ -148,15 +190,23 @@ function App() {
 
     return (
         <>
+            {searchOpen && <SearchOverlay currentYear={currentServerYear} onSelect={showSearchResult}
+                                          onClose={() => setSearchOpen(false)}/>}
             <div className='title-container'>
-                <span className='title'>Bingo Cards</span>
-                {availbleCardYears.length > 0 && (
-                    <select aria-label="Card year" onChange={changeYear} value={cardYear}>
-                        {availbleCardYears.map((year) => (
-                            <option key={year} value={year}>{year}</option>
-                        ))}
-                    </select>
-                )}                
+                <div className='title-group'>
+                    <span className='title'>Bingo Cards</span>
+                    {availbleCardYears.length > 0 && (
+                        <select aria-label="Card year" onChange={changeYear} value={cardYear}>
+                            {availbleCardYears.map((year) => (
+                                <option key={year} value={year}>{year}</option>
+                            ))}
+                        </select>
+                    )}
+                    <button type="button" className="search-trigger" aria-label="Search all cards"
+                            title="Search (Ctrl/⌘ K)" onClick={() => setSearchOpen(true)}>
+                        <FiSearch aria-hidden="true"/>
+                    </button>
+                </div>
             </div>
             <div className="card-selector">
                 {players !== undefined && players.map(player =>{
@@ -164,7 +214,7 @@ function App() {
                 })}
             </div>
             <hr></hr>
-            {cardName !== '' && <table className="bingo-card" style={editMode?{cursor:"pointer"}:{}}>
+            {cardName !== '' && <table ref={tableRef} className="bingo-card" style={editMode?{cursor:"pointer"}:{}}>
                 <tbody>
                     <tr>
                         {getTableCell(0)}
