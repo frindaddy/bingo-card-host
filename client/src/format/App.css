@@ -68,6 +68,28 @@ body {
   overflow-wrap: anywhere;
 }
 
+.found-tile > .square {
+  animation: found-pulse 0.65s ease-in-out 3;
+}
+
+@keyframes found-pulse {
+  0%, 100% {
+    box-shadow: inset 0 0 0 0 #7cc4ff;
+    background-color: transparent;
+  }
+  50% {
+    box-shadow: inset 0 0 0 4px #7cc4ff;
+    background-color: rgba(124, 196, 255, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .found-tile > .square {
+    animation: none;
+    box-shadow: inset 0 0 0 4px #7cc4ff;
+  }
+}
+
 .card-selector {
   display: flex;
   flex-wrap: wrap;
@@ -120,6 +142,11 @@ select {
   align-items: center;
   justify-content: center;
   padding: 18px 0 12px;
+}
+
+.title-group {
+  display: flex;
+  align-items: center;
 }
 
 hr {

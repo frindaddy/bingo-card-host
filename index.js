@@ -12,8 +12,6 @@ const JSON_DIR = process.env.JSON_DIR || './client/src/cards/';
 
 const DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK;
 
-const currentDate = new Date();
-
 let validDBs = [];
 let players = {};
 
@@ -59,7 +57,7 @@ function getJsonDB(year) {
 }
 
 function validateDB(year){
-    getJsonDB(year).getData('/').then(data => {
+    return getJsonDB(year).getData('/').then(data => {
         let name_list = Object.keys(data)
         if(name_list.length > 0){
             let player_list = []
@@ -85,7 +83,7 @@ function validateBotWebhook() {
 }
 
 function reqYearIsCurrentYear(req) {
-    return req.params.year == currentDate.getFullYear();
+    return req.params.year == new Date().getFullYear();
 }
 
 router.get('/bingo_card/players/:year',  (req, res, next) => {
@@ -111,6 +109,7 @@ router.get('/bingo_card/:year_name',  (req, res, next) => {
 });
 
 router.get('/currentServerDate', (req, res, next) => {
+    const currentDate = new Date();
     checkCardExistsForYear(currentDate.getFullYear()).then(()=>{
         res.json({currentServerYear: currentDate.getFullYear(),
             currentServerMonth: currentDate.getMonth(),
@@ -135,17 +134,10 @@ function checkCardExistsForYear(year) {
                         ]
                     }
                 };
-                try {
-                    await fs.writeFileSync(JSON_DIR + year + '.json', JSON.stringify(templateCard, null, 4));
-                    resolve();
-                } catch (e) {
-                    console.error("Error creating new card " + year + ".json: ", e);
-                    reject();
-                }
-                let newCard = new JsonDB(new Config(JSON_DIR + year, true, true, '/'));
-                validateDB(year + '');
-                cardDBs[year] = newCard;
-                validDBs.push(year);
+                fs.writeFileSync(JSON_DIR + year + '.json', JSON.stringify(templateCard, null, 4));
+                cardDBs[year] = new JsonDB(new Config(JSON_DIR + year, true, true, '/'));
+                await validateDB(year + '');
+                resolve();
             } catch (e) {
                 console.error("Error creating DB for year " + year + ": ", e);
                 reject();
@@ -155,6 +147,18 @@ function checkCardExistsForYear(year) {
         }
     })
 }
+
+router.get('/all_cards', (req, res, next) => {
+    Promise.all(validDBs.map(async (year) => {
+        const data = await getJsonDB(year).getData('/');
+        return Object.entries(data).map(([name, card]) => ({
+            year: Number(year),
+            name,
+            displayName: card.displayName || name,
+            tiles: Array.from({length: 25}, (_, i) => getTileText(card, i))
+        }));
+    })).then((cards) => res.json({cards: cards.flat()}), next);
+});
 
 router.get('/availableCardYears', (req, res, next) => {
     res.json({years: validDBs.sort()});
