@@ -148,6 +148,18 @@ function checkCardExistsForYear(year) {
     })
 }
 
+router.get('/all_cards', (req, res, next) => {
+    Promise.all(validDBs.map(async (year) => {
+        const data = await getJsonDB(year).getData('/');
+        return Object.entries(data).map(([name, card]) => ({
+            year: Number(year),
+            name,
+            displayName: card.displayName || name,
+            tiles: Array.from({length: 25}, (_, i) => getTileText(card, i))
+        }));
+    })).then((cards) => res.json({cards: cards.flat()}), next);
+});
+
 router.get('/availableCardYears', (req, res, next) => {
     res.json({years: validDBs.sort()});
 });
