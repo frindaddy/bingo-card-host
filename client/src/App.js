@@ -15,6 +15,7 @@ function App() {
     const [cardTiles, setCardTiles] = useState([]);
     const [players, setPlayers] = useState([]);
     const [editMode, setEditMode] = useState(false);
+    const [serverDateChecked, setServerDateChecked] = useState(false);
     
     const getCardStatus = (name) => {
         axios.get('api/bingo_card/'+cardYear+name)
@@ -61,20 +62,23 @@ function App() {
         async function fetchCurrentServerDate() {
             try {
                 const response = await fetch('/api/currentServerDate');
-                if (response.data) {
-                    setCurrentServerYear(response.data.currentServerYear);
-                    setCardYear(response.data.currentServerYear);
-                    setCurrentServerMonth(response.data.currentServerMonth);
-                    setEditMode(false);
+                if (response.ok) {
+                    const date = await response.json();
+                    setCurrentServerYear(date.currentServerYear);
+                    setCardYear(date.currentServerYear);
+                    setCurrentServerMonth(date.currentServerMonth);
                 }
             } catch (error) {
                 console.error('Error fetching current server date: ', error);
             }
+            setServerDateChecked(true);
         }
         fetchCurrentServerDate();
     }, []);
 
     useEffect(() => {
+        // The date request can create a new year's card, so list the years after it.
+        if(!serverDateChecked) return;
         async function fetchCardYears() {
             try {
                 const response = await axios.get('/api/availableCardYears');
@@ -86,12 +90,13 @@ function App() {
             }
         }
         fetchCardYears();
-    }, []);
+    }, [serverDateChecked]);
 
     useEffect(() => {
+        if(!serverDateChecked) return;
         getPlayers(cardYear+'');
         if(cardName !== '') getCardStatus(cardName);
-    }, [cardName, cardYear]);
+    }, [cardName, cardYear, serverDateChecked]);
 
     useEffect(()=>{
         if(cardName==='' && players !== undefined && players.length > 0) {
