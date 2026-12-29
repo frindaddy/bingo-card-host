@@ -16,6 +16,20 @@
   background: #34373b;
 }
 
+@media screen and (max-width: 600px) {
+  .title-group {
+    position: relative;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .search-trigger {
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+}
+
 @media screen and (min-width: 601px) {
   .title-group {
     position: relative;
