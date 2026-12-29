@@ -23,69 +23,95 @@
 }
 
 html {
-  background-color: #1D1E1F;
+  background-color: #1d1e1f;
 }
 
 body {
-  max-width: 500px;
-  color: white;
-  margin-right: auto;
-  margin-left: auto;
-  font-family: Roboto;
+  max-width: 560px;
+  color: #f3f4f6;
+  margin: 0 auto;
+  padding: 0 12px;
+  font-family: Roboto, sans-serif;
 }
 
 .bingo-card {
   border-collapse: collapse;
-  max-width: 90%;
-  margin-left: auto;
-  margin-right: auto;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0 auto;
+  background: #26282b;
 }
 
 .bingo-card > tbody > tr > td {
-  border: 1px solid darkgray;
+  border: 1px solid #676a70;
   text-align: center;
-  width: 100px;
+  width: 20%;
+  padding: 0;
   vertical-align: middle;
 }
 
+.bingo-card > tbody > tr > td.selected-tile {
+  background: #59292e;
+  color: #ffe3e3;
+}
+
+.square {
+  box-sizing: border-box;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  font-size: clamp(12px, 2.6vw, 15px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
 .card-selector {
-  margin-left: auto;
-  margin-right: auto;
-  max-width: 500px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  gap: 4px;
 }
 
 .card-selector > p {
-  padding: 6px 8px;
+  padding: 7px 10px;
   margin: 0;
-  font-size: 19px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.card-selector > p:hover {
+  background: #34373b;
+}
+
+.card-selector > p.selected {
+  border-color: #a4a8ae;
+  background: #34373b;
 }
 
 option {
   color: black;
 }
 
-.square {
-  aspect-ratio: 1/1;
-}
-
 select {
   font-family: inherit;
   background-color: transparent;
   color: inherit;
-  padding: 5px;
-  padding-right: 0px;
+  padding: 5px 0 5px 5px;
   border: none;
-  font-size: 30px;
+  font-size: 28px;
   font-weight: bold;
   margin: 0;
+  cursor: pointer;
 }
 
 .title {
   margin-right: 0;
-  font-size: 30px;
+  font-size: 28px;
   font-weight: bold;
 }
 
@@ -93,12 +119,17 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
-  border-radius: 5px;
+  padding: 18px 0 12px;
 }
 
 hr {
-  max-width: 95%;
-  border-top: 1px solid white;
-  margin-bottom: 16px;
+  border: 0;
+  border-top: 1px solid #505359;
+  margin: 14px 0 16px;
+}
+
+@media screen and (max-width: 600px) {
+  html {
+    background-color: #000;
+  }
 }

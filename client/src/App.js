@@ -113,7 +113,7 @@ function App() {
     }
 
     function getTableCell(index) {
-        return <td style={{color: (selectedTiles & (1 << index)) > 0 ? "red":"white"}} onClick={() => {
+        return <td className={(selectedTiles & (1 << index)) > 0 ? "selected-tile" : ""} onClick={() => {
             onTileClicked(index)
         }}><div className="square">{cardTiles[index]}</div></td>
     }
@@ -146,7 +146,7 @@ function App() {
             <div className='title-container'>
                 <span className='title'>Bingo Cards</span>
                 {availbleCardYears.length > 0 && (
-                    <select onChange={changeYear} value={cardYear}>
+                    <select aria-label="Card year" onChange={changeYear} value={cardYear}>
                         {availbleCardYears.map((year) => (
                             <option key={year} value={year}>{year}</option>
                         ))}
